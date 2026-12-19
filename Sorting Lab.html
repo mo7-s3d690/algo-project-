@@ -1,593 +1,376 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sorting Lab</title>
-<meta name="claude:search" content="Animated sorting visualizer for insertion sort, merge sort, quick sort and counting sort. Choose one algorithm tab to watch it sort, or pick two to race side by side with a live comparison graph and a full facts table covering time cases, memory, stability, recurrence and when to use each. Input can be sorted, reversed, random or typed in.">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-/* Layout: controls and algorithm tabs on top, live bar panels for the chosen algorithms, one comparison graph, then a facts table with a column per chosen algorithm. */
-:root {
-  --bg: #f1f4f8;
-  --surface: #ffffff;
-  --ink: #13203a;
-  --muted: #566783;
-  --line: #d9e0ea;
-  --ins: #dd8500;
-  --mer: #0c9a86;
-  --qui: #d9453a;
-  --cnt: #5654d4;
-  --hl: #13203a;
-  --wr: #1f7ae0;
-  --soft: #e8edf4;
-  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1422; --surface: #141d2f; --ink: #e6ecf6; --muted: #93a2ba; --line: #25314a;
-    --ins: #f2a93b; --mer: #38c4b0; --qui: #f2715f; --cnt: #8c8cf2; --hl: #ffffff; --wr: #5eacff; --soft: #1b2640;
-    color-scheme: dark;
+  :root {
+    --paper: #f3f6f8; --panel: #fff; --ink: #17222d; --muted: #5a6978; --rule: #d5dde4; --grid: #e6ecf0;
+    --idle: #8a99a8; --placed: #0f766e; --placed-soft: #e2f2f0; --active: #d97706;
+    --bad: #b42318; --bad-soft: #fdecea;
+    --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #0d1422; --surface: #141d2f; --ink: #e6ecf6; --muted: #93a2ba; --line: #25314a;
-  --ins: #f2a93b; --mer: #38c4b0; --qui: #f2715f; --cnt: #8c8cf2; --hl: #ffffff; --wr: #5eacff; --soft: #1b2640;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
-  padding-block: 28px 56px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
-h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700; }
-h2 { font-size: 1.15rem; font-weight: 600; }
-h3 { font-size: 1.05rem; font-weight: 600; }
-.lede { color: var(--muted); max-width: 62ch; margin: 6px 0 0; }
-.eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 var(--font);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  header, main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 32px; }
+  h1 { margin: 0; font-size: 2.4rem; letter-spacing: -0.02em; line-height: 1.1; }
+  .lede { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+  main { padding-top: 22px; padding-bottom: 60px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; }
+  .card + .card { margin-top: 16px; }
 
-.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 14px; }
-.row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-.field { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.field > span.lbl { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-.seg { display: inline-flex; background: var(--soft); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
-.seg button { border: 0; background: transparent; color: var(--muted); font: 500 13px var(--font-body); padding: 7px 12px; border-radius: 8px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
-button, input { font-family: inherit; }
-.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 13px var(--font-body); padding: 8px 14px; border-radius: 9px; cursor: pointer; }
-.btn:hover { border-color: var(--muted); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); min-width: 84px; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--wr); outline-offset: 2px; }
-input[type="range"] { accent-color: var(--wr); width: 150px; max-width: 100%; }
-input[type="text"] { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px; padding: 8px 10px; font: 13px var(--font-mono); flex: 1 1 260px; min-width: 0; }
-output { font: 500 13px var(--font-mono); min-width: 3ch; }
-.err { color: var(--qui); font-size: 13px; }
-.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.sep { height: 1px; background: var(--line); margin: 0 -16px; }
+  /* ---- controls ---- */
+  .controls { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 700px) { .controls { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: 600; margin: 0 0 4px; font-size: .92rem; }
+  select, textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #aeb9c4; border-radius: 6px; background: #fff; color: var(--ink); }
+  textarea { font-family: var(--mono); resize: vertical; min-height: 76px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font: inherit; font-size: .85rem; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px; background: #fff; cursor: pointer; color: var(--ink); }
+  .chip:hover { border-color: var(--placed); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn { font: inherit; font-weight: 700; padding: 10px 22px; cursor: pointer; border-radius: 6px; border: 2px solid var(--placed); }
+  .btn.primary { background: var(--placed); color: #fff; }
+  .btn.primary:hover { background: #0b5f58; }
+  .btn.second { background: #fff; color: var(--placed); }
+  .btn.second:hover { background: var(--placed-soft); }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
-.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-.tab { --c: var(--ins); display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--muted); font: 600 13.5px var(--font-body); padding: 8px 14px; border-radius: 10px; cursor: pointer; }
-.tab[data-id="mer"] { --c: var(--mer); } .tab[data-id="qui"] { --c: var(--qui); } .tab[data-id="cnt"] { --c: var(--cnt); }
-.tab .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-.tab:hover { border-color: var(--c); }
-.tab[aria-pressed="true"] { border-color: var(--c); background: var(--soft); color: var(--ink); }
-.hint { color: var(--muted); font-size: 13px; }
+  .status { margin: 16px 0 0; padding: 10px 14px; border-radius: 6px; font-weight: 600; }
+  .status.ok { background: var(--placed-soft); color: #0b4f49; }
+  .status.err { background: var(--bad-soft); color: var(--bad); }
+  .status.idle { background: #eef2f5; color: var(--muted); font-weight: 500; }
+  .hidden, [hidden] { display: none !important; }
 
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.grid.one { grid-template-columns: 1fr; }
-@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-.panel { --c: var(--ins); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.panel[hidden] { display: none; }
-.panel[data-id="mer"] { --c: var(--mer); } .panel[data-id="qui"] { --c: var(--qui); } .panel[data-id="cnt"] { --c: var(--cnt); }
-.phead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.phead h3 { display: flex; align-items: center; gap: 8px; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; }
-.theory { font: 12px var(--font-mono); color: var(--muted); }
-canvas { width: 100%; height: 190px; display: block; background: var(--bg); border-radius: 9px; }
-.grid.one .panel canvas { height: 260px; }
-.stats { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; }
-.stat b { font: 600 20px var(--font-mono); font-variant-numeric: tabular-nums; }
-.stat small { display: block; font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-.badge { margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--muted); }
-.badge.done { background: var(--c); color: var(--surface); }
-.msg { font: 12.5px var(--font-mono); color: var(--muted); min-height: 1.5em; overflow-wrap: anywhere; }
-.cells { display: flex; gap: 3px; flex-wrap: wrap; font: 11px var(--font-mono); }
-.cells .lab { color: var(--muted); align-self: center; margin-right: 4px; }
-.cells span.cell { min-width: 26px; text-align: center; padding: 2px 3px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); }
-.cells span.cell i { display: block; font-style: normal; color: var(--muted); font-size: 9px; }
-.cells span.cell.hot { border-color: var(--c); background: var(--soft); }
+  /* ---- animation ---- */
+  .stage { margin-top: 10px; }
+  .row-name { font-weight: 600; font-size: .88rem; margin: 10px 0 2px; color: var(--muted); }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 22px; }
+  .col { flex: 1 1 0; max-width: 64px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .bar { width: 100%; min-height: 6px; background: var(--idle); border-radius: 3px 3px 0 0; transition: height .35s ease, background-color .25s; }
+  .bar.placed { background: var(--placed); }
+  .bar.active { background: var(--active); }
+  .bar.empty { background: transparent; border: 2px dashed #b8c3cd; border-bottom: 0; }
+  .val { font: .8rem/1 var(--mono); height: 16px; }
+  .idx { font: .72rem/1 var(--mono); color: var(--muted); margin-top: 3px; height: 12px; }
+  .player { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+  .player button { font: inherit; padding: 6px 12px; border: 1px solid #aeb9c4; border-radius: 6px; background: #fff; cursor: pointer; }
+  .player button:hover { border-color: var(--placed); }
+  .player input[type=range] { flex: 1 1 160px; }
+  .player select { width: auto; padding: 6px 8px; }
+  .now { margin: 10px 0 0; padding: 10px 14px; background: #eef2f5; border-left: 4px solid var(--active); border-radius: 4px; min-height: 3.2em; }
+  .legend { display: flex; gap: 16px; font-size: .82rem; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 18px; height: 3px; border-radius: 2px; background: var(--c); display: inline-block; }
-#graph { height: 260px; }
-.note { color: var(--muted); font-size: 13px; margin: 0; max-width: 78ch; }
-.verdict { margin: 0; padding: 10px 12px; border-radius: 9px; background: var(--soft); font-size: 14px; }
-.verdict:empty { display: none; }
+  /* ---- explanation / log ---- */
+  .metrics { display: flex; flex-wrap: wrap; gap: 24px; margin: 0 0 12px; }
+  .metric { border-left: 4px solid var(--placed); padding-left: 12px; }
+  .metric .v { font-size: 2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .metric .k { color: var(--muted); font-size: .88rem; }
+  .explain p { margin: 0 0 8px; max-width: 80ch; }
+  pre { margin: 0; padding: 12px 14px; background: #101a23; color: #dbe7f0; border-radius: 6px; font: .85rem/1.6 var(--mono); max-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  pre .cur { background: #7c4a03; color: #fff; display: block; margin: 0 -14px; padding: 0 14px; }
+  pre span { display: block; }
+  .arrays p { margin: 0 0 6px; font: .85rem/1.5 var(--mono); word-break: break-word; }
+  .arrays b { font-family: var(--font); }
 
-.tablewrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-.facts-2 { min-width: 600px; } .facts-1 { min-width: 420px; }
-th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
-thead th { font: 600 14.5px var(--font-display); border-bottom: 2px solid var(--line); }
-thead th .dot { margin-right: 8px; background: var(--c); }
-th.rh { width: 150px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-top: 11px; }
-tr.grp th { background: var(--soft); font: 600 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-td.live { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-td .f { font-family: var(--font-mono); font-size: 12.5px; }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  /* ---- tables ---- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  td.wrap { white-space: normal; min-width: 150px; max-width: 260px; }
+  th { background: var(--ink); color: #fff; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.kindstart td { border-top: 3px solid var(--ink); }
+  tr.na td { color: var(--muted); }
+  .bad { color: var(--bad); font-weight: 700; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 1px 7px; margin-left: 6px; border-radius: 999px; background: var(--placed-soft); color: #0b4f49; border: 1px solid #9fd0ca; }
+  .notes { margin: 0; padding-left: 20px; }
+  .notes li { margin-bottom: 6px; max-width: 85ch; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+  .note { color: var(--muted); margin: 0 0 10px; max-width: 80ch; font-size: .92rem; }
+  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
 </style>
+</head>
+<body>
+<header>
+  <h1>Sorting Lab</h1>
+  <p class="lede">Choose an algorithm, type an array, and run it. Everything shown here, the output, the counts, the timing and the steps, comes from the team's Python code.</p>
+</header>
 
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Algorithm Design · Sorting Lab</div>
-    <h1>Sorting Lab</h1>
-    <p class="lede">Choose one algorithm to watch, or pick two to race on the same array. One tick is one operation (a comparison, a shift, a write), so the panel that finishes first used the fewest operations.</p>
-  </header>
-
-  <section class="controls" aria-label="Controls">
-    <div class="row">
-      <div class="field"><span class="lbl">View</span>
-        <div class="seg" id="modes" role="group" aria-label="View mode">
-          <button data-mode="single" aria-pressed="false">One algorithm</button>
-          <button data-mode="compare" aria-pressed="true">Compare two</button>
-        </div>
-      </div>
-      <div class="tabs" id="tabs" role="group" aria-label="Algorithms"></div>
-      <span class="hint" id="selHint"></span>
-    </div>
-    <div class="sep"></div>
-    <div class="row">
-      <div class="field"><span class="lbl">Input</span>
-        <div class="seg" id="kinds" role="group" aria-label="Input kind">
-          <button data-kind="sorted" aria-pressed="false">Sorted</button>
-          <button data-kind="reversed" aria-pressed="false">Reversed</button>
-          <button data-kind="random" aria-pressed="true">Random</button>
-          <button data-kind="manual" aria-pressed="false">Manual</button>
-        </div>
-      </div>
-      <div class="field" id="sizeField"><span class="lbl"><label for="n">Size n</label></span><input type="range" id="n" min="8" max="64" value="16"><output id="nOut">16</output></div>
-      <button class="btn" id="reseed" type="button">New random</button>
-    </div>
-    <div class="row" id="manualBox" hidden>
-      <input type="text" id="manual" value="38, 27, 43, 3, 9, 82, 10, 15, 64, 51" aria-label="Numbers separated by commas or spaces" spellcheck="false">
-      <button class="btn" id="apply" type="button">Use these numbers</button>
-      <button class="btn" id="presetMerge" type="button">Spec array</button>
-      <button class="btn" id="presetCount" type="button">Counting test</button>
-      <span class="err" id="err" role="alert"></span>
-    </div>
-    <div class="row">
-      <button class="btn primary" id="play" type="button">Run</button>
-      <button class="btn" id="step" type="button">Step</button>
-      <button class="btn" id="reset" type="button">Reset</button>
-      <div class="field"><span class="lbl"><label for="speed">Speed</label></span><input type="range" id="speed" min="0" max="100" value="62"><output id="speedOut"></output></div>
-      <span class="mono" id="tickOut" style="margin-left:auto;color:var(--muted)">tick 0</span>
-    </div>
-  </section>
-
-  <section class="grid" id="panels" aria-label="Chosen algorithms"></section>
-
-  <section class="card">
+<main>
+  <!-- ============ STEP 1: ALGORITHM + ARRAY ============ -->
+  <form class="card controls" id="form" autocomplete="off">
     <div>
-      <h2>Comparisons over time</h2>
-      <p class="note">Each line counts comparisons as the race runs. Counting sort never compares two items, so its line stays on zero while it still does its work in three passes.</p>
+      <label for="algorithm">Algorithm</label>
+      <select id="algorithm"></select>
     </div>
-    <div class="legend" id="legend"></div>
-    <canvas id="graph" aria-label="Line graph of comparisons against ticks"></canvas>
-  </section>
-
-  <section class="card">
     <div>
-      <h2 id="factsTitle">Facts</h2>
-      <p class="note" id="inputNote"></p>
+      <label for="array">Array</label>
+      <textarea id="array" spellcheck="false">38 27 43 3 9 82 10 15 64 51</textarea>
+      <div class="chips" aria-label="Example arrays">
+        <button type="button" class="chip" data-fill="38 27 43 3 9 82 10 15 64 51">Test array</button>
+        <button type="button" class="chip" data-fill="4 1 3 4 0 2 1 4">Counting test (k = 4)</button>
+        <button type="button" class="chip" data-fill="sorted">Sorted</button>
+        <button type="button" class="chip" data-fill="reversed">Reversed</button>
+        <button type="button" class="chip" data-fill="random">Random</button>
+      </div>
     </div>
-    <p class="verdict" id="verdict" aria-live="polite"></p>
-    <div class="tablewrap"><table id="facts"></table></div>
-  </section>
-</div>
+    <div style="grid-column: 1 / -1">
+      <div class="buttons">
+        <button class="btn primary" id="run" type="submit">Run</button>
+        <button class="btn second" id="compare" type="button">Comparison</button>
+      </div>
+      <p class="status idle" id="status" role="status" aria-live="polite">Separate the numbers with spaces or commas. Run animates the chosen algorithm. Comparison sends the same array to all four.</p>
+    </div>
+  </form>
+
+  <!-- ============ RUN RESULT ============ -->
+  <div id="run-view" hidden>
+    <div class="card">
+      <h2 id="anim-title">Animation</h2>
+      <div id="anim-off" class="note" hidden></div>
+      <div id="anim">
+        <div class="stage" id="stage"></div>
+        <div class="legend"><span><i style="background:var(--active)"></i>being worked on</span><span><i style="background:var(--placed)"></i>in its final place</span><span><i style="background:var(--idle)"></i>waiting</span></div>
+        <div class="player">
+          <button type="button" id="first" aria-label="Back to start">&#9198;</button>
+          <button type="button" id="prev" aria-label="Previous step">&#9664; Back</button>
+          <button type="button" id="play">Play</button>
+          <button type="button" id="next" aria-label="Next step">Next &#9654;</button>
+          <input type="range" id="slider" min="0" max="0" value="0" aria-label="Step">
+          <select id="speed" aria-label="Speed"><option value="1400">Slow</option><option value="800" selected>Normal</option><option value="350">Fast</option></select>
+        </div>
+        <p class="now" id="now" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="card explain">
+      <h2>What happened in the backend</h2>
+      <div class="metrics" id="metrics"></div>
+      <div id="explain"></div>
+      <div class="arrays" id="arrays"></div>
+      <h2 style="margin-top:14px">Steps printed by the Python code</h2>
+      <pre id="log" tabindex="0"></pre>
+    </div>
+  </div>
+
+  <!-- ============ COMPARISON ============ -->
+  <div id="cmp-view" hidden>
+    <div class="card">
+      <h2 id="cmp-title">Comparison</h2>
+      <div class="tablewrap"><table id="cmp-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Which one is better for this array?</h2>
+      <ul class="notes" id="cmp-notes"></ul>
+    </div>
+    <details class="card" open>
+      <summary>In general: results table (n = 10, 100, 1000)</summary>
+      <p class="note">The same sorted, reversed and random arrays for every algorithm. Counting sort makes no comparisons, so it shows a dash.</p>
+      <div class="tablewrap"><table id="bench-table"></table></div>
+    </details>
+    <details class="card">
+      <summary>In general: counts next to the Θ from the sections</summary>
+      <p class="note">A ratio near 1 means the count matches the formula. For merge sort the formula is the worst-case bound, so its ratio stays at or below 1. Counting sort shows basic steps (2n + k).</p>
+      <div class="tablewrap"><table id="counts-table"></table></div>
+    </details>
+  </div>
+</main>
 
 <script>
-/*LOGIC-START*/
-function* insertion(st) {
-  const a = st.arr;
-  for (let i = 1; i < a.length; i++) {
-    const key = a[i]; let j = i - 1;
-    st.prefix = i; st.msg = `key = ${key}`;
-    while (j >= 0) {
-      st.c++; st.mark = { cmp: [j], hole: j + 1 };
-      st.msg = `compare ${a[j]} > ${key} ?`; yield;
-      if (a[j] > key) { a[j + 1] = a[j]; st.mark = { write: [j + 1] }; st.msg = `shift ${a[j]} one place right`; yield; j--; }
-      else break;
-    }
-    a[j + 1] = key; st.mark = { write: [j + 1] }; st.msg = `insert ${key} at index ${j + 1}`; yield;
-  }
-}
-function* mergeSort(st) {
-  const a = st.arr;
-  function* ms(lo, hi) {
-    if (hi - lo <= 1) return;
-    const mid = lo + Math.floor((hi - lo) / 2);
-    yield* ms(lo, mid); yield* ms(mid, hi);
-    const L = a.slice(lo, mid), R = a.slice(mid, hi), out = [];
-    let i = 0, j = 0; st.range = [lo, hi];
-    while (i < L.length && j < R.length) {
-      st.c++; st.mark = { cmp: [lo + i, mid + j] }; st.msg = `merge: ${L[i]} <= ${R[j]} ?`; yield;
-      if (L[i] <= R[j]) out.push(L[i++]); else out.push(R[j++]);
-    }
-    while (i < L.length) out.push(L[i++]);
-    while (j < R.length) out.push(R[j++]);
-    const w = [];
-    for (let k = 0; k < out.length; k++) { a[lo + k] = out[k]; w.push(lo + k); }
-    st.mark = { write: w }; st.msg = `merged [${lo}..${hi - 1}] -> ${out.length <= 8 ? out.join(", ") : out.length + " items"}`; yield;
-  }
-  yield* ms(0, a.length);
-  st.range = null;
-}
-function* quickSort(st) {
-  const a = st.arr;
-  function* part(low, high) {
-    const pivot = a[low]; let i = low, j = high + 1;
-    while (true) {
-      i++;
-      while (i <= high) { st.c++; st.mark = { cmp: [i], pivot: low }; st.msg = `i: a[${i}]=${a[i]} >= pivot ${pivot} ?`; yield; if (a[i] >= pivot) break; i++; }
-      j--;
-      while (j > low) { st.c++; st.mark = { cmp: [j], pivot: low }; st.msg = `j: a[${j}]=${a[j]} <= pivot ${pivot} ?`; yield; if (a[j] <= pivot) break; j--; }
-      if (i >= j) break;
-      [a[i], a[j]] = [a[j], a[i]]; st.mark = { write: [i, j], pivot: low }; st.msg = `swap a[${i}] and a[${j}]`; yield;
-    }
-    [a[low], a[j]] = [a[j], a[low]];
-    st.settled[j] = true; st.mark = { write: [low, j] }; st.msg = `pivot ${pivot} placed at index ${j}`; yield;
-    return j;
-  }
-  function* qs(low, high) {
-    if (low < high) {
-      st.range = [low, high + 1];
-      const p = yield* part(low, high);
-      yield* qs(low, p - 1); yield* qs(p + 1, high);
-    } else if (low === high && low >= 0 && low < a.length) { st.settled[low] = true; }
-  }
-  yield* qs(0, a.length - 1);
-  st.range = null;
-}
-function* countingSort(st) {
-  const A = st.arr.slice(), n = A.length;
-  const lo = Math.min(0, ...A), k = Math.max(...A) - lo;
-  const c = new Array(k + 1).fill(0);
-  st.cells = { label: "c", vals: c, hot: -1 };
-  st.phase = "count";
-  for (let j = 0; j < n; j++) {
-    const v = A[j] - lo; c[v]++; st.cells.hot = v;
-    st.mark = { cmp: [j] }; st.msg = `1. count: A[${j}] = ${A[j]} -> c[${A[j]}] = ${c[v]}`; yield;
-  }
-  st.cells.label = "s"; st.phase = "sum"; st.mark = null;
-  for (let v = 1; v <= k; v++) { c[v] += c[v - 1]; st.cells.hot = v; st.msg = `2. running sum: s[${v - lo}] = ${c[v]}`; yield; }
-  st.phase = "output"; st.arr = new Array(n).fill(null);
-  for (let j = n - 1; j >= 0; j--) {
-    const v = A[j] - lo; c[v]--; st.arr[c[v]] = A[j]; st.settled[c[v]] = true; st.cells.hot = v;
-    st.mark = { write: [c[v]] }; st.msg = `3. output: A[${j}] = ${A[j]} -> B[${c[v]}]`; yield;
-  }
-}
-const ALGS = [
-  { id: "ins", name: "Insertion sort", gen: insertion, theory: "Θ(n) best · Θ(n²) worst" },
-  { id: "mer", name: "Merge sort", gen: mergeSort, theory: "Θ(n log n) always" },
-  { id: "qui", name: "Quick sort", gen: quickSort, theory: "pivot = first · Θ(n²) sorted" },
-  { id: "cnt", name: "Counting sort", gen: countingSort, theory: "no comparisons · Θ(n + k)" },
-];
-// Exact comparison count the theory gives for sorted or reversed input, else null.
-function exactComparisons(id, kind, n) {
-  const flat = kind === "sorted" || kind === "reversed";
-  if (id === "ins" && kind === "sorted") return n - 1;
-  if (id === "ins" && kind === "reversed") return n * (n - 1) / 2;
-  if (id === "qui" && flat) return n * (n + 1) / 2 - 1;
-  if (id === "cnt") return 0;
-  return null;
-}
-function mergeWorst(n) { const lg = Math.ceil(Math.log2(Math.max(n, 1))); return n * lg - Math.pow(2, lg) + 1; }
-function predicted(id, kind, n, base) {
-  const ex = exactComparisons(id, kind, n);
-  if (id === "ins") return ex !== null ? `${ex} = ${kind === "sorted" ? "n − 1" : "n(n−1)/2"}` : `between ${n - 1} and ${n * (n - 1) / 2}`;
-  if (id === "mer") return `at most ${mergeWorst(n)} = n⌈log₂n⌉ − 2^⌈log₂n⌉ + 1`;
-  if (id === "qui") return ex !== null ? `${ex} = n(n+1)/2 − 1` : `about ${Math.round(2 * n * Math.log(Math.max(n, 1)))} on average (2n ln n), at most ${n * (n + 1) / 2 - 1}`;
-  const k = Math.max(...base) - Math.min(0, ...base);
-  return `0 comparisons, ${2 * n + k} ticks = 2n + k`;
-}
-function mulberry32(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function makeArray(kind, n, seed) {
-  if (kind === "sorted") return Array.from({ length: n }, (_, i) => i + 1);
-  if (kind === "reversed") return Array.from({ length: n }, (_, i) => n - i);
-  const r = mulberry32(seed); return Array.from({ length: n }, () => 1 + Math.floor(r() * n));
-}
-/*LOGIC-END*/
+const $ = (id) => document.getElementById(id);
+const fmt = (x) => Number(x).toLocaleString("en-US");
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-const INFO = {
-  ins: {
-    idea: "Takes the next item (the key) and slides the bigger items on its left one place right until the key fits. The left part is always sorted.",
-    best: "Θ(n), sorted input: one comparison per item, n − 1 in total",
-    avg: "Θ(n²)",
-    worst: "Θ(n²), reversed input: n(n−1)/2 comparisons",
-    slow: "Reversed. Every key travels all the way to the front.",
-    mem: "Θ(1), only the key is held aside",
-    stable: "Yes, equal items are never passed",
-    inplace: "Yes",
-    cmp: "Yes",
-    formula: "No recurrence. Count the inner loop: sum of 1 … n−1 = n(n−1)/2 in the worst case",
-    good: "Small arrays, and arrays that are already almost sorted",
-    bad: "Large random or reversed arrays",
-    owner: "A comparison counter; the counts on sorted and reversed input at n = 10 and 1000, and the formula behind them",
-  },
-  mer: {
-    idea: "Splits at mid = n / 2, sorts each half, then merges the two sorted halves by always taking the smaller front item (the left one on ties).",
-    best: "Θ(n log n)",
-    avg: "Θ(n log n)",
-    worst: "Θ(n log n), the same for every input kind",
-    slow: "None. Sorted, reversed and random all cost about n log n.",
-    mem: "Θ(n), the merge needs a second array",
-    stable: "Yes, because ties take the left item",
-    inplace: "No",
-    cmp: "Yes",
-    formula: "T(n) = 2T(n/2) + Θ(n) = Θ(n log n)",
-    good: "When you need a guaranteed time whatever the input looks like",
-    bad: "When extra memory is tight",
-    owner: "A comparison counter, printing each merge at n = 8; the counts on the three test arrays and the recurrence",
-  },
-  qui: {
-    idea: "Takes the first element as the pivot, partitions so smaller items are on its left and bigger on its right, puts the pivot in its final place, then repeats on both sides.",
-    best: "Θ(n log n), when the pivot lands near the middle",
-    avg: "Θ(n log n), on random input",
-    worst: "Θ(n²), sorted or reversed input with pivot = first element",
-    slow: "Sorted or reversed. The pivot is the smallest or largest item, so one side is empty every time.",
-    mem: "Θ(log n) stack on average, Θ(n) in the worst case",
-    stable: "No, the partition swaps items far apart",
-    inplace: "Yes",
-    cmp: "Yes",
-    formula: "Best: T(n) = 2T(n/2) + Θ(n). Worst: T(n) = T(n−1) + Θ(n) = Θ(n²)",
-    good: "Large random arrays",
-    bad: "Sorted or reversed arrays when the pivot is the first element",
-    owner: "The section's partition (pivot = first element), printing the array after every partition; which input is the slow case and why",
-  },
-  cnt: {
-    idea: "Does not compare items. Counts how many times each value appears (c), turns the counts into a running sum (s), then places each item straight into its position in the output (B).",
-    best: "Θ(n + k)",
-    avg: "Θ(n + k)",
-    worst: "Θ(n + k), the same for every input kind",
-    slow: "A huge range k compared with n, for example [1, 1000000]",
-    mem: "Θ(n + k), the arrays c, s and B",
-    stable: "Yes, because B is filled from the right end of A",
-    inplace: "No",
-    cmp: "No, it never compares two items",
-    formula: "n additions to count + k for the running sum + n placements = 2n + k steps",
-    good: "Integers in a small range, where k is about the size of n",
-    bad: "k much bigger than n, negative or non-integer values",
-    owner: "The three steps: count c, running sum s, output B, printed for the test input; when counting sort is a bad choice",
-  },
-};
-const ROWS = [
-  ["How it works", "idea"], ["Best case", "best"], ["Average case", "avg"], ["Worst case", "worst"], ["Slow input", "slow"],
-  ["Extra memory", "mem"], ["Stable", "stable"], ["In place", "inplace"], ["Compares items", "cmp"], ["Recurrence / count", "formula"],
-  ["Use it when", "good"], ["Avoid it when", "bad"], ["Owner shows in the defence", "owner"],
-];
+async function api(path, body) {
+  const opts = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  let res;
+  try { res = await fetch(path, opts); }
+  catch (e) { throw new Error("Cannot reach the Python server. Start it with: python gui.py"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Request failed.");
+  return data;
+}
+function setStatus(kind, text) { const el = $("status"); el.className = "status " + kind; el.textContent = text; }
+function short(arr) {
+  return arr.length <= 24 ? "[" + arr.join(", ") + "]"
+    : "[" + arr.slice(0, 10).join(", ") + ", ..., " + arr.slice(-6).join(", ") + "]  (n = " + arr.length + ")";
+}
 
-const $ = (s) => document.querySelector(s);
-const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const state = { kind: "random", n: 16, seed: 42, base: [], runs: [], tick: 0, playing: false, dirty: true, rate: 60, mode: "compare", sel: ["ins", "mer"] };
-const idx = (id) => ALGS.findIndex((a) => a.id === id);
-const chosen = () => state.sel.map(idx);
+/* ---------- example arrays (inputs only; nothing is sorted here) ---------- */
+document.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", () => {
+  const f = chip.dataset.fill; let a;
+  if (f === "sorted") a = Array.from({ length: 10 }, (_, i) => i + 1);
+  else if (f === "reversed") a = Array.from({ length: 10 }, (_, i) => 10 - i);
+  else if (f === "random") a = Array.from({ length: 10 }, () => 1 + Math.floor(Math.random() * 20));
+  $("array").value = a ? a.join(" ") : f;
+}));
 
-// ---------- panels and tabs ----------
-const panelsEl = $("#panels");
-ALGS.forEach((al) => {
-  const d = document.createElement("article");
-  d.className = "panel"; d.dataset.id = al.id; d.hidden = true;
-  d.innerHTML = `<div class="phead"><h3><span class="dot"></span>${al.name}</h3><span class="theory">${al.theory}</span></div>
-    <canvas aria-label="${al.name} bars"></canvas>
-    <div class="stats"><div class="stat"><b data-f="c">0</b><small>comparisons</small></div><div class="stat"><b data-f="t">0</b><small>ticks</small></div><span class="badge" data-f="b">ready</span></div>
-    <div class="msg" data-f="m"></div>${al.id === "cnt" ? '<div class="cells" data-f="cells"></div>' : ""}`;
-  panelsEl.appendChild(d); al.el = d; al.canvas = d.querySelector("canvas");
+/* ---------- Run ---------- */
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  busy(true); setStatus("idle", "Running in Python...");
+  try {
+    const r = await api("/api/run", { algorithm: $("algorithm").value, array: $("array").value });
+    showRun(r);
+  } catch (e) { hideViews(); setStatus("err", e.message); }
+  finally { busy(false); }
 });
-const tabsEl = $("#tabs");
-ALGS.forEach((al) => {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "tab"; b.dataset.id = al.id; b.setAttribute("aria-pressed", "false");
-  b.innerHTML = `<span class="dot"></span>${al.name}`;
-  b.onclick = () => pick(al.id); tabsEl.appendChild(b);
-});
-function pick(id) {
-  if (state.mode === "single") state.sel = [id];
-  else if (state.sel.includes(id)) return;
-  else state.sel = [state.sel[state.sel.length - 1], id];
-  refreshSel(); restart();
-}
-function setMode(m) {
-  state.mode = m;
-  if (m === "single") state.sel = [state.sel[0]];
-  else if (state.sel.length < 2) state.sel.push(ALGS.map((a) => a.id).find((id) => !state.sel.includes(id)));
-  refreshSel(); restart();
-}
-document.querySelectorAll("#modes button").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
-function refreshSel() {
-  document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
-  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", String(state.sel.includes(t.dataset.id))));
-  ALGS.forEach((al) => (al.el.hidden = !state.sel.includes(al.id)));
-  panelsEl.classList.toggle("one", state.sel.length === 1);
-  $("#selHint").textContent = state.mode === "single" ? "Click a tab to switch algorithm." : "Two are selected. Click a third to replace the older one.";
-  $("#legend").innerHTML = state.sel.map((id) => `<span style="--c:var(--${id})"><i></i>${ALGS[idx(id)].name}</span>`).join("");
-  $("#factsTitle").textContent = state.sel.length === 1 ? ALGS[idx(state.sel[0])].name + ": facts" : "Facts side by side";
-}
+function busy(b) { $("run").disabled = b; $("compare").disabled = b; }
+function hideViews() { stop(); $("run-view").hidden = true; $("cmp-view").hidden = true; }
 
-// ---------- run control ----------
-function reset() {
-  state.playing = false; state.tick = 0;
-  if (state.kind !== "manual") state.base = makeArray(state.kind, state.n, state.seed);
-  const n = state.base.length;
-  state.runs = ALGS.map((al) => {
-    const st = { arr: state.base.slice(), c: 0, mark: null, range: null, prefix: -1, settled: new Array(n).fill(false), msg: "ready", done: false, hist: [0], cells: null, phase: "", ticks: 0 };
-    st.g = al.gen(st); return st;
-  });
-  buildFacts(); updateBtn(); state.dirty = true;
-}
-function restart() { reset(); if (!reduced()) { state.playing = true; updateBtn(); } }
-function stepAll() {
-  let any = false;
-  chosen().forEach((i) => {
-    const st = state.runs[i]; if (st.done) return;
-    const r = st.g.next();
-    if (!r.done) { any = true; st.ticks++; }
-    if (r.done) { st.done = true; st.settled.fill(true); st.mark = null; st.range = null; st.prefix = -1; st.msg = "sorted"; }
-    st.hist.push(st.c);
-  });
-  if (any) state.tick++;
-  state.dirty = true;
-}
-const allDone = () => chosen().every((i) => state.runs[i].done);
-function updateBtn() { $("#play").textContent = state.playing ? "Pause" : (allDone() && state.tick ? "Replay" : "Run"); }
-$("#play").onclick = () => { if (allDone()) reset(); state.playing = !state.playing; updateBtn(); };
-$("#step").onclick = () => { if (allDone()) reset(); state.playing = false; stepAll(); updateBtn(); };
-$("#reset").onclick = reset;
-function setRate() { state.rate = Math.round(Math.pow(10, $("#speed").value / 100 * 3)); $("#speedOut").textContent = state.rate + " /s"; }
-$("#speed").oninput = setRate; setRate();
+let frames = [], idx = 0, timer = null, rowMax = {}, logLines = [];
 
-// ---------- input ----------
-function parseManual() {
-  const toks = $("#manual").value.replace(/,/g, " ").split(/\s+/).filter(Boolean);
-  if (!toks.length) throw new Error("Type at least one integer.");
-  if (toks.length > 64) throw new Error("Use 64 numbers or fewer so the bars stay readable.");
-  return toks.map((t) => { if (!/^-?\d+$/.test(t)) throw new Error(`"${t}" is not an integer.`); const v = parseInt(t, 10); if (Math.abs(v) > 500) throw new Error("Keep values between -500 and 500."); return v; });
-}
-function applyManual() { try { state.base = parseManual(); $("#err").textContent = ""; restart(); } catch (e) { $("#err").textContent = e.message; } }
-function setKind(k) {
-  state.kind = k;
-  document.querySelectorAll("#kinds button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === k)));
-  $("#manualBox").hidden = k !== "manual"; $("#sizeField").hidden = k === "manual"; $("#reseed").hidden = k !== "random";
-  if (k === "manual") applyManual(); else restart();
-}
-document.querySelectorAll("#kinds button").forEach((b) => (b.onclick = () => setKind(b.dataset.kind)));
-$("#n").oninput = () => { state.n = +$("#n").value; $("#nOut").textContent = state.n; reset(); };
-$("#reseed").onclick = () => { state.seed = Math.floor(Math.random() * 1e6); restart(); };
-$("#apply").onclick = applyManual;
-$("#manual").addEventListener("keydown", (e) => { if (e.key === "Enter") applyManual(); });
-$("#presetMerge").onclick = () => { $("#manual").value = "38, 27, 43, 3, 9, 82, 10, 15, 64, 51"; applyManual(); };
-$("#presetCount").onclick = () => { $("#manual").value = "4, 1, 3, 4, 0, 2, 1, 4"; applyManual(); };
+function showRun(r) {
+  hideViews();
+  $("run-view").hidden = false;
+  setStatus(r.correct ? "ok" : "err", r.correct ? r.algorithm + ": sorted correctly (checked against Python's sorted())." : r.algorithm + ": WRONG, the output is not sorted.");
 
-// ---------- drawing ----------
-function fit(c) { const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); } const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return { x, w, h }; }
-function drawBars(al, st, col) {
-  const { x, w, h } = fit(al.canvas);
-  x.clearRect(0, 0, w, h);
-  const n = st.arr.length, gap = n > 40 ? 1 : 2, bw = (w - gap * (n + 1)) / n;
-  const vmin = Math.min(...state.base), vmax = Math.max(...state.base), span = vmax - vmin || 1;
-  const top = 16, usable = h - top - 4;
-  const hl = css("--hl"), wr = css("--wr"), line = css("--line"), muted = css("--muted"), ink = css("--ink");
-  if (st.range) { x.fillStyle = col; x.globalAlpha = 0.12; x.fillRect(gap + st.range[0] * (bw + gap) - 1, 0, (st.range[1] - st.range[0]) * (bw + gap) + 1, h); x.globalAlpha = 1; }
-  for (let i = 0; i < n; i++) {
-    const v = st.arr[i], bx = gap + i * (bw + gap);
-    if (v == null) { x.strokeStyle = line; x.lineWidth = 1; x.strokeRect(bx + .5, h - 14, Math.max(1, bw - 1), 10); continue; }
-    const bh = Math.max(5, ((v - vmin) / span) * (usable - 8) + 8);
-    let fill = col, alpha = 0.5;
-    if (st.settled[i] || st.done) alpha = 1; else if (i <= st.prefix) alpha = 0.78;
-    const m = st.mark;
-    if (m && m.cmp && m.cmp.includes(i)) { fill = hl; alpha = 1; }
-    else if (m && m.write && m.write.includes(i)) { fill = wr; alpha = 1; }
-    else if (m && m.pivot === i) { fill = ink; alpha = 1; }
-    x.globalAlpha = alpha; x.fillStyle = fill; x.fillRect(bx, h - bh - 2, bw, bh); x.globalAlpha = 1;
-    if (m && m.hole === i) { x.strokeStyle = wr; x.lineWidth = 1.5; x.strokeRect(bx - 1, h - bh - 3, bw + 2, bh + 2); }
-    if (n <= 24 && bw >= 15) { x.fillStyle = muted; x.font = "10px " + css("--font-mono"); x.textAlign = "center"; x.fillText(String(v), bx + bw / 2, Math.max(10, h - bh - 5)); }
+  const m = [];
+  if (r.comparisons === null) m.push([fmt(r.steps), "basic steps (2n + k), no comparisons"]);
+  else m.push([fmt(r.comparisons), "comparisons"]);
+  m.push([fmt(r.n), "items"]);
+  $("metrics").innerHTML = m.map(([v, k]) => `<div class="metric"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  $("explain").innerHTML = r.explanation.map((t) => `<p>${esc(t)}</p>`).join("") + `<p><b>Theory:</b> ${esc(r.theory)}</p>`;
+  $("arrays").innerHTML = `<p><b>Input:</b> ${short(r.input)}</p><p><b>Output:</b> ${short(r.sorted)}</p>`;
+  logLines = r.log;
+
+  frames = r.frames; idx = 0;
+  $("anim-title").textContent = r.algorithm + ": animation";
+  $("anim").hidden = !r.animated;
+  $("anim-off").hidden = r.animated;
+  if (!r.animated) {
+    $("anim-off").textContent = `The animation is drawn from the steps the algorithm prints, and it prints them for up to ${r.max_animated} numbers. Your array has ${r.n}. The output and counts are below.`;
+    $("log").innerHTML = "<span>Steps are printed for arrays of 20 numbers or fewer.</span>";
+    return;
   }
-}
-function niceMax(v) { if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
-function drawGraph() {
-  const c = $("#graph"), { x, w, h } = fit(c);
-  x.clearRect(0, 0, w, h);
-  const L = 46, R = 14, T = 12, B = 28, pw = w - L - R, ph = h - T - B;
-  const sel = chosen();
-  const maxT = Math.max(10, ...sel.map((i) => state.runs[i].hist.length - 1));
-  const maxC = niceMax(Math.max(5, ...sel.map((i) => state.runs[i].c)));
-  const line = css("--line"), muted = css("--muted"), mono = css("--font-mono");
-  x.font = "11px " + mono; x.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {
-    const yy = T + ph - (i / 4) * ph; x.strokeStyle = line; x.beginPath(); x.moveTo(L, yy); x.lineTo(L + pw, yy); x.stroke();
-    x.fillStyle = muted; x.textAlign = "right"; x.fillText(String(Math.round((maxC * i) / 4)), L - 8, yy + 4);
-  }
-  x.textAlign = "center"; x.fillStyle = muted;
-  for (let i = 0; i <= 4; i++) x.fillText(String(Math.round((maxT * i) / 4)), L + (i / 4) * pw, h - 8);
-  sel.forEach((k) => {
-    const al = ALGS[k], st = state.runs[k], col = css("--" + al.id);
-    x.strokeStyle = col; x.lineWidth = 2.2; x.beginPath();
-    const len = st.hist.length, step = Math.max(1, Math.floor(len / pw));
-    for (let i = 0; i < len; i += step) { const px = L + (i / maxT) * pw, py = T + ph - (st.hist[i] / maxC) * ph; i === 0 ? x.moveTo(px, py) : x.lineTo(px, py); }
-    const ex = L + ((len - 1) / maxT) * pw, ey = T + ph - (st.hist[len - 1] / maxC) * ph; x.lineTo(ex, ey); x.stroke();
-    x.fillStyle = col; x.beginPath(); x.arc(ex, ey, 3.5, 0, 7); x.fill();
-  });
+  rowMax = {};
+  frames.forEach((f) => f.rows.forEach((row) => {
+    rowMax[row.name] = Math.max(rowMax[row.name] || 1, ...row.values.filter((v) => v !== null));
+  }));
+  $("stage").innerHTML = "";
+  $("slider").max = frames.length - 1;
+  drawFrame();
+  play();
 }
 
-// ---------- facts ----------
-function buildFacts() {
-  const sel = state.sel.map((id) => ALGS[idx(id)]), n = state.base.length;
-  const kindText = state.kind === "manual" ? "typed array" : state.kind + " input";
-  $("#inputNote").textContent = `Current run: ${kindText}, n = ${n}. The last rows fill in live while the race runs.`;
-  let h = `<thead><tr><th></th>${sel.map((a) => `<th style="--c:var(--${a.id})"><span class="dot"></span>${a.name}</th>`).join("")}</tr></thead><tbody>`;
-  ROWS.forEach(([label, key]) => { h += `<tr><th class="rh" scope="row">${label}</th>${sel.map((a) => `<td>${INFO[a.id][key]}</td>`).join("")}</tr>`; });
-  h += `<tr class="grp"><th colspan="${sel.length + 1}">This run</th></tr>`;
-  h += `<tr><th class="rh" scope="row">Theory predicts</th>${sel.map((a) => `<td class="live">${predicted(a.id, state.kind, n, state.base)}</td>`).join("")}</tr>`;
-  h += `<tr><th class="rh" scope="row">Comparisons counted</th>${sel.map((a) => `<td class="live" id="lc-${a.id}">0</td>`).join("")}</tr>`;
-  h += `<tr><th class="rh" scope="row">Ticks used</th>${sel.map((a) => `<td class="live" id="lt-${a.id}">0</td>`).join("")}</tr>`;
-  h += `<tr><th class="rh" scope="row">Status</th>${sel.map((a) => `<td class="live" id="ls-${a.id}">ready</td>`).join("")}</tr></tbody>`;
-  const tb = $("#facts"); tb.className = "facts-" + sel.length; tb.innerHTML = h;
-}
-function liveFacts() {
-  chosen().forEach((i) => {
-    const id = ALGS[i].id, st = state.runs[i];
-    const set = (p, v) => { const e = document.getElementById(p + id); if (e) e.textContent = v; };
-    set("lc-", st.c); set("lt-", st.ticks); set("ls-", st.done ? "sorted" : (state.tick ? "sorting" : "ready"));
-  });
-  const v = $("#verdict");
-  if (state.sel.length === 2 && allDone() && state.tick) {
-    const [a, b] = chosen().map((i) => ({ al: ALGS[i], st: state.runs[i] }));
-    const fewerC = a.st.c === b.st.c ? "Both used the same number of comparisons" : `${(a.st.c < b.st.c ? a : b).al.name} used fewer comparisons (${Math.min(a.st.c, b.st.c)} against ${Math.max(a.st.c, b.st.c)})`;
-    const fewerT = a.st.ticks === b.st.ticks ? "both took the same number of ticks" : `${(a.st.ticks < b.st.ticks ? a : b).al.name} finished first (${Math.min(a.st.ticks, b.st.ticks)} ticks against ${Math.max(a.st.ticks, b.st.ticks)})`;
-    v.textContent = `${fewerC}, and ${fewerT}.`;
-  } else v.textContent = "";
-}
-function render() {
-  chosen().forEach((k) => {
-    const al = ALGS[k], st = state.runs[k], col = css("--" + al.id);
-    drawBars(al, st, col);
-    const q = (f) => al.el.querySelector(`[data-f="${f}"]`);
-    q("c").textContent = st.c; q("t").textContent = st.ticks; q("m").textContent = st.msg;
-    const b = q("b"); b.textContent = st.done ? "done · " + st.ticks + " ticks" : (st.phase ? "pass: " + st.phase : (state.tick ? "sorting" : "ready")); b.classList.toggle("done", st.done);
-    const cells = q("cells");
-    if (cells) {
-      if (!st.cells) cells.innerHTML = "";
-      else if (st.cells.vals.length > 40) cells.innerHTML = `<span class="lab">${st.cells.label}[0..${st.cells.vals.length - 1}] is too wide to draw</span>`;
-      else { const lo = Math.min(0, ...state.base); cells.innerHTML = `<span class="lab">${st.cells.label} =</span>` + st.cells.vals.map((v, i) => `<span class="cell${i === st.cells.hot ? " hot" : ""}"><i>${i + lo}</i>${v}</span>`).join(""); }
+/* ---------- animation ---------- */
+function drawFrame() {
+  const f = frames[idx], stage = $("stage");
+  while (stage.children.length > f.rows.length) stage.lastChild.remove();
+  f.rows.forEach((row, ri) => {
+    let wrap = stage.children[ri];
+    if (!wrap || wrap.dataset.name !== row.name || wrap.querySelectorAll(".col").length !== row.values.length) {
+      const fresh = document.createElement("div");
+      fresh.dataset.name = row.name;
+      fresh.innerHTML = `<div class="row-name">${esc(row.name)}</div><div class="bars">` +
+        row.values.map((_, i) => `<div class="col"><div class="val"></div><div class="bar"></div><div class="idx">${i}</div></div>`).join("") + "</div>";
+      if (wrap) stage.replaceChild(fresh, wrap); else stage.appendChild(fresh);
+      wrap = fresh;
     }
+    const cols = wrap.querySelectorAll(".col");
+    row.values.forEach((v, i) => {
+      const bar = cols[i].querySelector(".bar");
+      cols[i].querySelector(".val").textContent = v === null ? "" : v;
+      bar.style.height = v === null ? "40px" : Math.max(6, (v / rowMax[row.name]) * 118) + "px";
+      bar.className = "bar " + (v === null ? "empty" : row.status[i]);
+    });
   });
-  drawGraph(); liveFacts();
-  $("#tickOut").textContent = "tick " + state.tick;
+  $("now").textContent = f.text;
+  $("slider").value = idx;
+  $("first").disabled = $("prev").disabled = idx === 0;
+  $("next").disabled = idx === frames.length - 1;
+  $("log").innerHTML = logLines.map((l, i) => `<span class="${f.log === i ? "cur" : ""}">${esc(l)}</span>`).join("");
+  const cur = $("log").querySelector(".cur");
+  if (cur) { const box = $("log"); box.scrollTop = Math.max(0, cur.offsetTop - box.clientHeight / 2); }
+}
+function stop() { if (timer) clearInterval(timer); timer = null; $("play").textContent = "Play"; }
+function play() {
+  stop();
+  if (idx >= frames.length - 1) { idx = 0; drawFrame(); }
+  $("play").textContent = "Pause";
+  timer = setInterval(() => { if (idx < frames.length - 1) { idx++; drawFrame(); } else stop(); }, Number($("speed").value));
+}
+$("play").addEventListener("click", () => (timer ? stop() : play()));
+$("next").addEventListener("click", () => { stop(); if (idx < frames.length - 1) { idx++; drawFrame(); } });
+$("prev").addEventListener("click", () => { stop(); if (idx > 0) { idx--; drawFrame(); } });
+$("first").addEventListener("click", () => { stop(); idx = 0; drawFrame(); });
+$("slider").addEventListener("input", (e) => { stop(); idx = Number(e.target.value); drawFrame(); });
+$("speed").addEventListener("change", () => { if (timer) play(); });
+
+/* ---------- Comparison ---------- */
+let generalLoaded = false;
+$("compare").addEventListener("click", async () => {
+  busy(true); setStatus("idle", "Sending the array to all four algorithms...");
+  try {
+    const c = await api("/api/compare", { array: $("array").value });
+    hideViews(); $("cmp-view").hidden = false;
+    showCompare(c);
+    setStatus("ok", `All four algorithms ran on the same ${c.n} numbers.`);
+    if (!generalLoaded) { generalLoaded = true; loadGeneral(); }
+  } catch (e) { hideViews(); setStatus("err", e.message); }
+  finally { busy(false); }
+});
+
+function time(s) { return s < 1e-3 ? (s * 1e6).toFixed(1) + " µs" : s < 1 ? (s * 1e3).toFixed(2) + " ms" : s.toFixed(2) + " s"; }
+
+function showCompare(c) {
+  $("cmp-title").textContent = `Comparison on your array (n = ${c.n}, looks ${c.kind})`;
+  const head = ["Algorithm", "Output", "Comparisons", "Basic steps", "Time", "Formula from the sections", "Ratio"];
+  const body = c.rows.map((r) => {
+    if (!r.applicable) return `<tr class="na"><td>${esc(r.algorithm)}</td><td colspan="6" class="wrap">Not possible here: ${esc(r.reason)}</td></tr>`;
+    const tags = (r.algorithm === c.fastest ? `<span class="tag">fastest</span>` : "") +
+      (r.algorithm === c.fewest_comparisons ? `<span class="tag">fewest comparisons</span>` : "") +
+      (r.algorithm === c.pick ? `<span class="tag">our pick</span>` : "");
+    return `<tr><td>${esc(r.algorithm)}${tags}</td>` +
+      `<td>${r.correct ? esc(short(r.output)) : '<span class="bad">WRONG</span>'}</td>` +
+      `<td class="num">${r.comparisons === null ? "-" : fmt(r.comparisons)}</td>` +
+      `<td class="num">${r.steps === null ? "-" : fmt(r.steps)}</td>` +
+      `<td class="num">${time(r.seconds)}</td>` +
+      `<td class="wrap">${esc(r.formula)} = ${fmt(r.predicted)}</td><td class="num">${r.ratio === null ? "-" : r.ratio}</td></tr>`;
+  }).join("");
+  $("cmp-table").innerHTML = "<thead><tr>" + head.map((h, i) => `<th class="${[2, 3, 4, 6].includes(i) ? "num" : ""}">${h}</th>`).join("") + "</tr></thead><tbody>" + body + "</tbody>";
+  $("cmp-notes").innerHTML = c.notes.map((n) => `<li>${esc(n)}</li>`).join("");
 }
 
-// ---------- loop ----------
-let last = 0, acc = 0;
-function frame(t) {
-  const dt = Math.min(100, t - last); last = t;
-  if (state.playing) {
-    acc += (dt / 1000) * state.rate; let k = 0;
-    while (acc >= 1 && k < 600 && !allDone()) { stepAll(); acc -= 1; k++; }
-    if (allDone()) { state.playing = false; acc = 0; updateBtn(); }
-  }
-  if (state.dirty) { render(); state.dirty = false; }
-  requestAnimationFrame(frame);
+function buildTable(el, headers, rows, numCols) {
+  el.innerHTML = "<thead><tr>" + headers.map((h, i) => `<th class="${numCols.includes(i) ? "num" : ""}">${h}</th>`).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody>";
 }
-new ResizeObserver(() => (state.dirty = true)).observe(document.body);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => (state.dirty = true));
-new MutationObserver(() => (state.dirty = true)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-refreshSel(); reset();
-if (!reduced()) setTimeout(() => { state.playing = true; updateBtn(); }, 500);
-requestAnimationFrame(frame);
+async function loadGeneral() {
+  try {
+    const [b, c] = await Promise.all([api("/api/benchmark"), api("/api/counts")]);
+    let prev = null;
+    buildTable($("bench-table"), ["Algorithm", "Input kind", "n", "Comparisons"], b.rows.map((r) => {
+      const start = r.kind !== prev ? "kindstart" : ""; prev = r.kind;
+      const cell = r.comparisons === "WRONG" ? `<span class="bad">WRONG</span>` : (typeof r.comparisons === "number" ? fmt(r.comparisons) : esc(r.comparisons));
+      return `<tr class="${start}"><td>${esc(r.algorithm)}</td><td>${esc(r.kind)}</td><td class="num">${fmt(r.n)}</td><td class="num">${cell}</td></tr>`;
+    }), [2, 3]);
+    prev = null;
+    buildTable($("counts-table"), ["Algorithm", "Input kind", "n", "Measured", "Formula", "Formula value", "Ratio"], c.rows.map((r) => {
+      const start = r.kind !== prev ? "kindstart" : ""; prev = r.kind;
+      return `<tr class="${start}"><td>${esc(r.algorithm)}</td><td>${esc(r.kind)}</td><td class="num">${fmt(r.n)}</td><td class="num">${fmt(r.measured)}</td><td>${esc(r.formula)}</td><td class="num">${fmt(r.predicted)}</td><td class="num">${r.ratio}</td></tr>`;
+    }), [2, 3, 5, 6]);
+  } catch (e) { generalLoaded = false; setStatus("err", e.message); }
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  try {
+    const info = await api("/api/info");
+    $("algorithm").innerHTML = info.algorithms.map((a) => `<option>${esc(a)}</option>`).join("");
+  } catch (e) { setStatus("err", e.message); busy(true); }
+})();
 </script>
-
-</body></html>
+</body>
+</html>

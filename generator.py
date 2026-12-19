@@ -1,12 +1,10 @@
 import random
 
 
-def generate(n, kind, seed=42):
-    # Generate an array of size n: "sorted", "reversed", or "random".
-    if not isinstance(n, int) or n <= 0:
-        raise ValueError("Size n must be a positive integer.")
-
-    kind = kind.strip().lower()
+def generate(n, kind="random", seed=42):
+    """Return a list of n integers: 'sorted', 'reversed' or 'random'."""
+    if n < 0:
+        raise ValueError("Size n must not be negative.")
     if kind == "sorted":
         return list(range(1, n + 1))
     if kind == "reversed":
@@ -14,20 +12,15 @@ def generate(n, kind, seed=42):
     if kind == "random":
         rng = random.Random(seed)
         return [rng.randint(1, n) for _ in range(n)]
-
-    raise ValueError(f"Unknown input kind: {kind}")
+    raise ValueError(f"Unknown input kind: {kind!r}")
 
 
 def parse_input(text):
-    # Parse comma- or space-separated integers from user input.
-    tokens = text.replace(",", " ").split()
-    if not tokens:
-        raise ValueError("Input cannot be empty.")
-
-    result = []
-    for tok in tokens:
-        try:
-            result.append(int(tok))
-        except ValueError:
-            raise ValueError(f"Invalid integer: '{tok}'")
-    return result
+    """Parse integers separated by spaces and/or commas."""
+    parts = text.replace(",", " ").split()
+    if not parts:
+        raise ValueError("Enter at least one integer.")
+    try:
+        return [int(p) for p in parts]
+    except ValueError:
+        raise ValueError("Only integers are allowed (e.g. 5 3 8, 1).")

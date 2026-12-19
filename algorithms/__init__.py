@@ -1,4 +1,4 @@
-from . import insertion, merge, quick, counting
+from . import counting, insertion, merge, quick
 
 ALGORITHMS = {
     "Insertion Sort": insertion.sort,

@@ -4,7 +4,7 @@ A sorting-algorithm comparison project implementing **Insertion Sort, Merge Sort
 
 ## Requirements
 
-- Python 3.12 or newer (`merge.py` uses an f-string that older versions reject)
+- Python 3.9 or newer
 - No third-party Python packages are required
 
 ## Run the project
@@ -102,21 +102,4 @@ Counting Sort takes integers 0..k as in the section; it refuses negative numbers
 
 ## Team
 
-| Member | Student ID |
-|---|---|
-| Ahmed Mostafa Ahmed | 2401241414 |
-| Fares Mohamed Ahmed | 2401247810 |
-| Zeyad Mohamed Sabry | 2401242765 |
-| Mohamed Saad Ibrahim | 2401249732 |
-
-
-Algorithm owners (each member defends the code of their own algorithm):
-
-| Algorithm | Owner |
-|---|---|
-| Insertion Sort | Faris |
-| Merge Sort | Ahmed TEA |
-| Quick Sort | zyzo |
-| Counting Sort | m7md s3d |
-
-The shared work (input, menu, results table, GUI, tests) was done by the whole team.
+Add the four team members' names and their implementation / testing responsibilities here before submission.

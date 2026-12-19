@@ -1,5 +1,5 @@
 from algorithms import ALGORITHMS
-from benchmark import format_table, run_benchmarks
+from benchmark import format_counts_table, format_table, run_benchmarks, run_counts
 from generator import generate, parse_input
 
 
@@ -17,12 +17,15 @@ def choose_algorithm():
     for idx, name in enumerate(names, 1):
         print(f"  {idx}. {name}")
     print("  5. Run all algorithms (sorted, reversed, random; n=10,100,1000)")
+    print("  6. Counts table: measured vs theory (n=10,100,1000)")
     print("  0. Exit")
     choice = input("Select option: ").strip()
     if choice == "0":
         return None, None
     if choice == "5":
         return "ALL", None
+    if choice == "6":
+        return "COUNTS", None
     if not choice.isdigit() or not (1 <= int(choice) <= len(names)):
         raise ValueError("Invalid algorithm choice.")
     name = names[int(choice) - 1]
@@ -69,6 +72,9 @@ def main():
             if name == "ALL":
                 print("\nRunning all four algorithms on the same generated datasets...")
                 print(format_table(run_benchmarks()))
+                continue
+            if name == "COUNTS":
+                print(format_counts_table(run_counts()))
                 continue
             run_one(name, sort_fn, get_input_array())
         except (ValueError, NotImplementedError) as err:
